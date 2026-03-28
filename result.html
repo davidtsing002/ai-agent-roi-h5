@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>您的AI Agent专属ROI报告</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --primary:#667eea;--primary2:#764ba2;
+  --green:#a8ff78;--dark:#1a1a2e;
+  --bg:#f0f2f7;--card:#fff;
+  --text:#333;--sub:#888;--border:#e8e8e8;
+  --r:16px;
+}
+body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);padding-bottom:60px}
+
+/* 报告头 */
+.report-header{background:linear-gradient(160deg,var(--dark) 0%,#0f3460 100%);color:#fff;padding:48px 20px 52px;position:relative;overflow:hidden}
+.report-header::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:rgba(168,255,120,.07)}
+.badge{display:inline-block;background:rgba(168,255,120,.15);border:1px solid rgba(168,255,120,.3);color:var(--green);font-size:12px;padding:5px 14px;border-radius:20px;margin-bottom:16px}
+.rpt-title{font-size:28px;font-weight:800;line-height:1.3;margin-bottom:8px}
+.rpt-hl{color:var(--green)}
+.rpt-meta{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+.industry-tag{background:rgba(255,255,255,.15);color:rgba(255,255,255,.9);font-size:12px;padding:4px 12px;border-radius:12px}
+.date-txt{font-size:12px;color:rgba(255,255,255,.5)}
+
+/* ROI主卡 */
+.roi-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:28px 20px;text-align:center;backdrop-filter:blur(10px)}
+.roi-grade{font-size:14px;font-weight:700;margin-bottom:10px}
+.roi-big{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-bottom:8px}
+.roi-num{font-size:80px;font-weight:900;color:var(--green);line-height:1}
+.roi-unit{font-size:24px;color:rgba(255,255,255,.8);font-weight:600}
+.roi-desc{font-size:14px;color:rgba(255,255,255,.6);margin-bottom:20px}
+.payback-row{display:flex;background:rgba(255,255,255,.08);border-radius:12px;padding:16px 0}
+.payback-item{flex:1;text-align:center}
+.payback-label{display:block;font-size:11px;color:rgba(255,255,255,.6);margin-bottom:6px}
+.payback-val{display:block;font-size:20px;font-weight:800;color:#fff}
+.payback-divider{width:1px;background:rgba(255,255,255,.2);margin:0 4px}
+
+/* 区块标题 */
+.sec-title{font-size:18px;font-weight:800;color:var(--dark);padding:28px 20px 12px}
+
+/* 收益卡片 */
+.ben-card{background:#fff;border-radius:var(--r);margin:0 16px 16px;padding:24px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+.ben-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px}
+.ben-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.ic-cost{background:#fff3e0}
+.ic-service{background:#e8f5e9}
+.ic-revenue{background:#e3f2fd}
+.ben-label{font-size:13px;color:var(--sub);margin-bottom:4px;display:block}
+.ben-amount{font-size:28px;font-weight:800;display:block}
+.amt-cost{color:#f59e0b}
+.amt-service{color:#10b981}
+.amt-revenue{color:#3b82f6}
+.divider{height:1px;background:#f0f0f0;margin:16px 0}
+
+/* 指标行 */
+.metrics{display:flex;gap:12px;margin-bottom:16px}
+.metric{flex:1;background:#f8f9fc;border-radius:12px;padding:14px;text-align:center}
+.m-val{display:block;font-size:26px;font-weight:800;color:#f59e0b;margin-bottom:4px}
+.m-val.sv{color:#10b981}
+.m-label{font-size:11px;color:var(--sub)}
+
+/* 洞察框 */
+.insight{border-radius:12px;padding:16px;margin-bottom:16px}
+.ins-cost{background:#fffde7}
+.ins-service{background:#f1f8e9}
+.ins-title{font-size:12px;font-weight:700;margin-bottom:8px;display:block}
+.ins-cost .ins-title{color:#f57f17}
+.ins-service .ins-title{color:#33691e}
+.ins-text{font-size:13px;line-height:1.7}
+.ins-cost .ins-text{color:#795548}
+.ins-list{display:flex;flex-direction:column;gap:6px}
+.ins-item{font-size:13px;color:#33691e;line-height:1.6}
+
+/* 条形图 */
+.bar-chart{display:flex;flex-direction:column;gap:10px}
+.bar-row{display:flex;align-items:center;gap:10px}
+.bar-lbl{width:80px;font-size:11px;color:var(--sub);flex-shrink:0}
+.bar-track{flex:1;height:16px;background:#f0f0f0;border-radius:8px;overflow:hidden}
+.bar-fill{height:100%;border-radius:8px;transition:width 1s ease}
+.bar-before{background:#ffcc80}
+.bar-after{background:linear-gradient(90deg,var(--primary),var(--green))}
+.bar-pct{width:40px;font-size:12px;font-weight:700;color:var(--text);text-align:right}
+
+/* 服务能力对比 */
+.cap-compare{display:flex;align-items:flex-end;justify-content:center;gap:24px;padding:16px 0 8px}
+.cap-item{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cap-label{font-size:12px;color:var(--sub)}
+.cap-label-after{color:var(--primary);font-weight:700}
+.cap-bar{width:60px;border-radius:8px 8px 0 0}
+.cap-val{font-size:12px;color:var(--sub)}
+.cap-val-after{color:var(--primary);font-weight:700}
+.cap-arrow{font-size:28px;color:#ccc;margin-bottom:30px}
+
+/* 营收分解 */
+.breakdown{display:flex;flex-direction:column;gap:10px}
+.bk-item{display:flex;align-items:flex-start;justify-content:space-between;background:#f8f9fc;border-radius:12px;padding:14px}
+.bk-left{display:flex;gap:10px;flex:1;align-items:flex-start}
+.bk-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.bk-dot-red{background:#ef5350}
+.bk-dot-blue{background:#42a5f5}
+.bk-name{display:block;font-size:14px;font-weight:700;margin-bottom:3px}
+.bk-sub{display:block;font-size:12px;color:var(--sub)}
+.bk-amt{font-size:16px;font-weight:800;color:#1565c0;flex-shrink:0;margin-left:8px;padding-top:2px}
+
+/* 行动建议 */
+.action-steps{background:#fff;border-radius:var(--r);margin:0 16px;padding:20px;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+.action-item{display:flex;gap:14px;margin-bottom:20px}
+.action-item:last-child{margin-bottom:0}
+.action-num{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.action-body{}
+.action-name{display:block;font-size:15px;font-weight:700;margin-bottom:4px}
+.action-desc{font-size:13px;color:var(--sub);line-height:1.6}
+
+/* 免责声明 */
+.disclaimer{margin:16px 20px;font-size:11px;color:#bbb;line-height:1.8}
+
+/* CTA */
+.cta-area{padding:20px 16px 40px;display:flex;flex-direction:column;gap:12px}
+.btn-cta{width:100%;background:linear-gradient(135deg,#f7971e,#ffd200);color:var(--dark);border:none;border-radius:50px;height:56px;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(247,151,30,.35)}
+.btn-share{width:100%;background:linear-gradient(135deg,#07c160,#00e676);color:#fff;border:none;border-radius:50px;height:50px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(7,193,96,.3)}
+.btn-restart{width:100%;background:transparent;color:#aaa;border:1.5px solid #ddd;border-radius:50px;height:44px;font-size:14px;cursor:pointer}
+
+/* 分享提示弹窗 */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:999}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- 报告头 -->
+<div class="report-header">
+  <div class="badge">专属ROI评估报告</div>
+  <div class="rpt-title">您的 AI Agent<br><span class="rpt-hl">投资价值报告</span></div>
+  <div class="rpt-meta">
+    <span class="industry-tag" id="industryTag">--</span>
+    <span class="date-txt" id="reportDate">--</span>
+  </div>
+  <!-- ROI主卡 -->
+  <div class="roi-card">
+    <div class="roi-grade" id="roiGradeLabel" style="color:#a8ff78">-- 回报</div>
+    <div class="roi-big">
+      <span class="roi-num" id="roiNum">--</span>
+      <span class="roi-unit">% ROI</span>
+    </div>
+    <div class="roi-desc" id="roiDesc">--</div>
+    <div class="payback-row">
+      <div class="payback-item">
+        <span class="payback-label">预计年化收益</span>
+        <span class="payback-val" id="totalBenefitTxt">--</span>
+      </div>
+      <div class="payback-divider"></div>
+      <div class="payback-item">
+        <span class="payback-label">预计回本周期</span>
+        <span class="payback-val" id="paybackTxt">-- 月</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 三维度详解 -->
+<div class="sec-title">📋 三大收益维度详解</div>
+
+<!-- 维度1：人力成本 -->
+<div class="ben-card">
+  <div class="ben-head">
+    <div class="ben-icon ic-cost">💰</div>
+    <div>
+      <span class="ben-label">年度人力成本节约</span>
+      <span class="ben-amount amt-cost" id="laborSavingTxt">--</span>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="metrics">
+    <div class="metric">
+      <span class="m-val" id="fteTxt">--</span>
+      <span class="m-label">等效节省人力（人）</span>
+    </div>
+    <div class="metric">
+      <span class="m-val" id="laborMonthlyTxt">--</span>
+      <span class="m-label">月均节约</span>
+    </div>
+  </div>
+  <div class="insight ins-cost">
+    <span class="ins-title">💡 如何实现？</span>
+    <p class="ins-text" id="laborInsight">AI Agent接管每天重复性工作，7×24小时在线，无需休假，自动处理标准化流程。</p>
+  </div>
+  <div class="bar-chart">
+    <div class="bar-row">
+      <span class="bar-lbl">当前人力</span>
+      <div class="bar-track"><div class="bar-fill bar-before" style="width:100%"></div></div>
+      <span class="bar-pct">100%</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-lbl">AI介入后</span>
+      <div class="bar-track"><div class="bar-fill bar-after" id="barAfter" style="width:0%"></div></div>
+      <span class="bar-pct" id="barAfterPct">35%</span>
+    </div>
+  </div>
+</div>
+
+<!-- 维度2：服务能力 -->
+<div class="ben-card">
+  <div class="ben-head">
+    <div class="ben-icon ic-service">🚀</div>
+    <div>
+      <span class="ben-label">服务能力倍增</span>
+      <span class="ben-amount amt-service" id="serviceCapTxt">--</span>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="metrics">
+    <div class="metric">
+      <span class="m-val sv" id="responseImproveTxt">--</span>
+      <span class="m-label">响应速度提升</span>
+    </div>
+    <div class="metric">
+      <span class="m-val sv">7×24h</span>
+      <span class="m-label">全天候在线服务</span>
+    </div>
+  </div>
+  <div class="insight ins-service">
+    <span class="ins-title">💡 具体提升点</span>
+    <div class="ins-list">
+      <span class="ins-item" id="responseCompare">✓ 响应时间：从 -- → 秒级响应</span>
+      <span class="ins-item">✓ 同时接待：从 1对1 → 无限并发</span>
+      <span class="ins-item">✓ 服务时间：工作日 → 7×24小时全年无休</span>
+      <span class="ins-item">✓ 服务质量：人为差异 → 标准化高质量输出</span>
+    </div>
+  </div>
+  <!-- 接待量对比 -->
+  <div class="cap-compare">
+    <div class="cap-item">
+      <span class="cap-label">现在</span>
+      <div class="cap-bar" id="capBarBefore" style="height:60px;background:#ffcccc;"></div>
+      <span class="cap-val" id="capValBefore">--</span>
+    </div>
+    <div class="cap-arrow">→</div>
+    <div class="cap-item">
+      <span class="cap-label cap-label-after">引入AI后</span>
+      <div class="cap-bar" id="capBarAfter" style="background:linear-gradient(to top,#667eea,#a8ff78);"></div>
+      <span class="cap-val cap-val-after" id="capValAfter">--</span>
+    </div>
+  </div>
+</div>
+
+<!-- 维度3：营收增长 -->
+<div class="ben-card">
+  <div class="ben-head">
+    <div class="ben-icon ic-revenue">📈</div>
+    <div>
+      <span class="ben-label">年度营收增长潜力</span>
+      <span class="ben-amount amt-revenue" id="revenueGrowthTxt">--</span>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="breakdown">
+    <div class="bk-item">
+      <div class="bk-left">
+        <div class="bk-dot bk-dot-red"></div>
+        <div>
+          <span class="bk-name">商机流失挽回</span>
+          <span class="bk-sub">及时响应，减少因等待造成的客户流失</span>
+        </div>
+      </div>
+      <span class="bk-amt" id="missedLeadsTxt">--</span>
+    </div>
+    <div class="bk-item">
+      <div class="bk-left">
+        <div class="bk-dot bk-dot-blue"></div>
+        <div>
+          <span class="bk-name">服务升级带动营收</span>
+          <span class="bk-sub">更好的服务体验提升客户复购和口碑</span>
+        </div>
+      </div>
+      <span class="bk-amt" id="upsellTxt">--</span>
+    </div>
+  </div>
+</div>
+
+<!-- 行动建议 -->
+<div class="sec-title">🎯 下一步行动建议</div>
+<div class="action-steps">
+  <div class="action-item">
+    <div class="action-num">1</div>
+    <div class="action-body">
+      <span class="action-name">确定核心场景</span>
+      <span class="action-desc">从您选择的痛点中，优先选择1-2个ROI最高的场景作为试点，快速验证价值</span>
+    </div>
+  </div>
+  <div class="action-item">
+    <div class="action-num">2</div>
+    <div class="action-body">
+      <span class="action-name">评估技术方案</span>
+      <span class="action-desc">根据现有系统（CRM/ERP/客服系统）选择集成方式，确认数据安全合规方案</span>
+    </div>
+  </div>
+  <div class="action-item">
+    <div class="action-num">3</div>
+    <div class="action-body">
+      <span class="action-name">小范围试点</span>
+      <span class="action-desc">用3个月时间在一个部门/团队试跑，记录数据，验证ROI假设</span>
+    </div>
+  </div>
+  <div class="action-item">
+    <div class="action-num">4</div>
+    <div class="action-body">
+      <span class="action-name">规模化推广</span>
+      <span class="action-desc">基于试点数据，制定全公司推广计划，实现完整收益</span>
+    </div>
+  </div>
+</div>
+
+<!-- 免责声明 -->
+<div class="disclaimer">* 以上数据基于行业基准数据与您填写的信息综合测算，实际效果因实施方案而异，仅供参考。</div>
+
+<!-- CTA -->
+<div class="cta-area">
+  <button class="btn-cta" onclick="contactUs()">预约免费AI咨询 →</button>
+  <button class="btn-share" onclick="shareReport()">📤 分享给同事/朋友</button>
+  <button class="btn-restart" onclick="window.location.href='index.html'">重新评估</button>
+</div>
+
+<!-- 分享提示 -->
+<div class="toast" id="toast">已复制链接，粘贴给朋友即可分享</div>
+
+<script src="js/roi-calculator.js"></script>
+<script>
+// 响应时间标签映射
+const responseTimeMap = {
+  '0.08': '5分钟内', '0.5': '30分钟', '1.5': '1-2小时', '4': '半天', '24': '1天以上'
+};
+const volumeMap = {
+  '30': '50次/天', '100': '100次/天', '350': '350次/天', '1000': '1000次/天', '3000': '3000次/天'
+};
+
+window.addEventListener('DOMContentLoaded', function() {
+  const resultStr = sessionStorage.getItem('roiResult');
+  const answersStr = sessionStorage.getItem('surveyAnswers');
+
+  if (!resultStr || !answersStr) {
+    alert('未找到评估数据，请重新填写问卷');
+    window.location.href = 'index.html';
+    return;
+  }
+
+  const result = JSON.parse(resultStr);
+  const answers = JSON.parse(answersStr);
+
+  // 基本信息
+  document.getElementById('industryTag').textContent = result.industryLabel;
+  document.getElementById('reportDate').textContent = getReportDate();
+
+  // ROI主卡
+  const roiEl = document.getElementById('roiNum');
+  roiEl.style.color = result.grade.color;
+  document.getElementById('roiGradeLabel').textContent = result.grade.label + ' 回报';
+  document.getElementById('roiGradeLabel').style.color = result.grade.color;
+  document.getElementById('roiDesc').textContent = result.grade.desc;
+  document.getElementById('totalBenefitTxt').textContent = formatMoney(result.totalBenefit);
+  document.getElementById('paybackTxt').textContent = result.paybackMonths + ' 个月';
+
+  // 动态数字动画
+  animateNumber(roiEl, 0, result.roi, 1200);
+
+  // 人力成本节约
+  document.getElementById('laborSavingTxt').textContent = formatMoney(result.laborSaving);
+  document.getElementById('fteTxt').textContent = result.fteEquivalent;
+  document.getElementById('laborMonthlyTxt').textContent = formatMoney(result.laborSavingMonthly);
+  document.getElementById('laborInsight').textContent =
+    `AI Agent接管每天 ${answers.dailyRepeatHours} 小时的重复性工作，7×24小时在线，无需休假，自动处理标准化流程，将人员从低价值重复劳动中释放出来。`;
+
+  // 条形图
+  const afterPct = Math.round((1 - result.laborSaving / (answers.avgSalary * 12 * answers.targetDeptSize)) * 100);
+  const barPct = Math.max(10, Math.min(90, afterPct));
+  setTimeout(() => {
+    document.getElementById('barAfter').style.width = barPct + '%';
+  }, 300);
+  document.getElementById('barAfterPct').textContent = barPct + '%';
+
+  // 服务能力
+  document.getElementById('serviceCapTxt').textContent = '+' + result.serviceCapacityRatio + '% 接待能力';
+  document.getElementById('responseImproveTxt').textContent = result.responseImprovement + '%';
+  document.getElementById('responseCompare').textContent =
+    `✓ 响应时间：从 ${responseTimeMap[String(answers.currentResponseTime)] || answers.currentResponseTime+'小时'} → 秒级响应`;
+
+  // 接待量柱状图
+  const serviceMultiplier = result.serviceCapacityRatio / 100 + 1;
+  const barHeightAfter = Math.min(Math.round(60 * serviceMultiplier), 200);
+  document.getElementById('capBarAfter').style.height = barHeightAfter + 'px';
+  document.getElementById('capValBefore').textContent = volumeMap[String(answers.customerVolume)] || answers.customerVolume + '次/天';
+  document.getElementById('capValAfter').textContent = formatServiceCapacity(answers.customerVolume, serviceMultiplier) + '/天';
+
+  // 营收增长
+  document.getElementById('revenueGrowthTxt').textContent = formatMoney(result.revenueGrowth);
+  document.getElementById('missedLeadsTxt').textContent = formatMoney(result.missedLeadsRecovery);
+  document.getElementById('upsellTxt').textContent = formatMoney(result.serviceUpsell);
+});
+
+// 数字滚动动画
+function animateNumber(el, from, to, duration) {
+  const start = Date.now();
+  const timer = setInterval(() => {
+    const progress = Math.min((Date.now() - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(from + (to - from) * eased);
+    if (progress >= 1) clearInterval(timer);
+  }, 16);
+}
+
+// 服务接待量格式化
+function formatServiceCapacity(volume, multiplier) {
+  const after = Math.round(volume * multiplier);
+  if (after >= 10000) return (after / 10000).toFixed(1) + '万次';
+  if (after >= 1000) return (after / 1000).toFixed(1) + 'K次';
+  return after + '次';
+}
+
+// 联系我们
+function contactUs() {
+  if (confirm('预约免费AI咨询\n\n点击确定后将为您展示联系方式')) {
+    alert('📱 请联系我们的AI顾问：\n\n微信：dwxing001\n电话：13713857582');
+  }
+}
+
+// 分享
+function shareReport() {
+  const url = window.location.href;
+  if (navigator.share) {
+    navigator.share({
+      title: 'AI Agent价值评估报告',
+      text: `我用AI评估工具测算了一下，引入AI Agent年度收益可观，ROI很高，你也来测一下！`,
+      url: window.location.origin + '/index.html'
+    });
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(window.location.origin + '/index.html').then(() => {
+      showToast('已复制链接，粘贴给朋友即可分享');
+    });
+  } else {
+    showToast('请复制浏览器地址栏链接分享');
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent价值评估工具 - 免费测算您的AI投资收益</title>
+    <meta name="description" content="仅需3分钟，生成您的专属AI Agent投资价值报告。测算年度收益、人力成本节约、服务能力提升，获取完整ROI分析。">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary: #10b981;
+            --dark: #1a1a2e;
+            --light: #f5f7fa;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --text-light: #666666;
+            --border: #e8e8e8;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.12);
+            --radius: 16px;
+            --radius-lg: 20px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--light);
+            color: var(--text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* 英雄区 */
+        .hero {
+            background: linear-gradient(160deg, var(--dark) 0%, #0f3460 100%);
+            color: white;
+            padding: 80px 0 100px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(168, 255, 120, 0.1) 0%, transparent 50%);
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(102, 126, 234, 0.2);
+            border: 1px solid rgba(102, 126, 234, 0.4);
+            color: #a8b8ff;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 8px 20px;
+            border-radius: 30px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+
+        .hero-title .highlight {
+            background: linear-gradient(90deg, #a8ff78, #667eea);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: block;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 700px;
+            margin: 0 auto 40px;
+        }
+
+        /* 数据卡片 */
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: var(--radius-lg);
+            padding: 28px 24px;
+            text-align: center;
+            min-width: 160px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 42px;
+            font-weight: 800;
+            color: #a8ff78;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* 功能介绍区 */
+        .features {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 50px;
+            color: var(--dark);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 28px;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 36px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid var(--border);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 24px;
+        }
+
+        .icon-cost { background: #fff3e0; color: #f59e0b; }
+        .icon-revenue { background: #e3f2fd; color: #3b82f6; }
+        .icon-service { background: #e8f5e9; color: #10b981; }
+        .icon-roi { background: #f3e8ff; color: #8b5cf6; }
+
+        .feature-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--dark);
+        }
+
+        .feature-desc {
+            font-size: 16px;
+            color: var(--text-light);
+            line-height: 1.7;
+        }
+
+        /* CTA按钮 */
+        .cta-area {
+            text-align: center;
+            padding: 40px 0 80px;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-gradient);
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            padding: 18px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            gap: 12px;
+            border: none;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            display: inline-block;
+            background: white;
+            color: var(--primary);
+            font-size: 16px;
+            font-weight: 600;
+            padding: 14px 32px;
+            border-radius: 50px;
+            text-decoration: none;
+            border: 2px solid var(--primary);
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tip-text {
+            font-size: 14px;
+            color: #999;
+            margin-top: 24px;
+        }
+
+        /* 信任标识 */
+        .trust-section {
+            background: white;
+            border-radius: var(--radius);
+            padding: 32px;
+            text-align: center;
+            margin: 40px 0;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .trust-text {
+            font-size: 18px;
+            color: var(--text);
+        }
+
+        .trust-number {
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 36px;
+            }
+            .hero-subtitle {
+                font-size: 18px;
+            }
+            .stat-card {
+                min-width: 140px;
+                padding: 20px 16px;
+            }
+            .stat-number {
+                font-size: 36px;
+            }
+            .section-title {
+                font-size: 28px;
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero {
+                padding: 60px 0 80px;
+            }
+            .hero-title {
+                font-size: 30px;
+            }
+            .stat-card {
+                min-width: 120px;
+                padding: 16px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 英雄区 -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-badge">AI Agent 价值评估工具</div>
+            <h1 class="hero-title">
+                您的企业引入 AI Agent
+                <span class="highlight">能赚多少钱？</span>
+            </h1>
+            <p class="hero-subtitle">3分钟填写，即时生成专属ROI报告。基于行业基准+人力成本+服务倍率模型，精算您的AI投资收益</p>
+            
+            <!-- 数据亮点 -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-number">68%</div>
+                    <div class="stat-label">平均人力成本节约</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">3.2x</div>
+                    <div class="stat-label">服务接待能力提升</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">280%</div>
+                    <div class="stat-label">平均投资回报率</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 功能介绍区 -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">报告将包含以下内容</h2>
+            
+            <div class="features-grid">
+                <!-- 成本节约 -->
+                <div class="feature-card">
+                    <div class="feature-icon icon-cost">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <h3 class="feature-title">💰 年度成本节约</h3>
+                    <p class="feature-desc">精算人力替代率与效率提升，计算年度可节约成本，包括等效节省的人力数量、月均节约金额等。</p>
+                </div>
+
+                <!-- 营收增长 -->
+                <div class="feature-card">
+                    <div class="feature-icon icon-revenue">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="feature-title">📈 营收增长潜力</h3>
+                    <p class="feature-desc">评估商机挽回率与服务升级带来的营收提升空间，拆解具体来源与实现路径。</p>
+                </div>
+
+                <!-- 服务能力 -->
+                <div class="feature-card">
+                    <div class="feature-icon icon-service">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h3 class="feature-title">🚀 服务能力倍增</h3>
+                    <p class="feature-desc">7×24在线、秒级响应、无限并发接待的量化提升数据，可视化对比当前与AI介入后的差异。</p>
+                </div>
+
+                <!-- 综合ROI -->
+                <div class="feature-card">
+                    <div class="feature-icon icon-roi">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <h3 class="feature-title">📊 综合ROI与回本周期</h3>
+                    <p class="feature-desc">投资回报率测算、预计回本时间规划、风险评估与分步行动建议，清晰展示投资价值。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 信任背书 -->
+    <section class="container">
+        <div class="trust-section">
+            <p class="trust-text">已有 <span class="trust-number">1,200+</span> 家企业通过此工具评估AI价值并制定引入方案</p>
+        </div>
+    </section>
+
+    <!-- CTA区域 -->
+    <section class="cta-area">
+        <div class="container">
+            <a href="survey.html" class="btn-primary">
+                立即开始评估
+                <i class="fas fa-arrow-right"></i>
+            </a>
+            <p class="tip-text">完全免费 · 数据仅用于计算 · 不收集隐私 · 可在微信/浏览器分享</p>
+        </div>
+    </section>
+
+    <script>
+        // 简单的加载效果
+        document.addEventListener('DOMContentLoaded', function() {
+            // 为数字添加动画效果（可选）
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach(num => {
+                const originalText = num.textContent;
+                num.textContent = '0';
+                
+                let count = 0;
+                const target = parseFloat(originalText.replace('x', ''));
+                const step = target / 30;
+                
+                const timer = setInterval(() => {
+                    count += step;
+                    if (count >= target) {
+                        count = target;
+                        clearInterval(timer);
+                    }
+                    
+                    if (originalText.includes('x')) {
+                        num.textContent = count.toFixed(1) + 'x';
+                    } else {
+                        num.textContent = Math.round(count) + '%';
+                    }
+                }, 30);
+            });
+        });
+    </script>
+</body>
+</html>

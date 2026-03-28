@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AI Agent价值评估 - 问卷</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --primary:#667eea;--primary2:#764ba2;
+  --green:#a8ff78;--dark:#1a1a2e;
+  --bg:#f5f7fa;--card:#fff;
+  --text:#333;--sub:#888;--border:#e8e8e8;
+  --r:16px;
+}
+body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:120px}
+
+/* 顶部进度条 */
+.progress-wrap{position:sticky;top:0;z-index:100;background:#fff;padding:16px 20px 12px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.progress-step{font-size:13px;color:var(--sub)}
+.progress-title{font-size:15px;font-weight:700;color:var(--dark)}
+.progress-bar{height:6px;background:#eee;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary2));border-radius:3px;transition:width .4s ease}
+
+/* 步骤页 */
+.step{display:none;padding:24px 16px}
+.step.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.step-header{margin-bottom:24px}
+.step-tag{display:inline-block;background:rgba(102,126,234,.1);color:var(--primary);font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px;margin-bottom:12px}
+.step-title{font-size:24px;font-weight:800;color:var(--dark);margin-bottom:6px;line-height:1.3}
+.step-sub{font-size:14px;color:var(--sub)}
+
+/* 问题块 */
+.q-block{background:#fff;border-radius:var(--r);padding:24px;margin-bottom:16px;box-shadow:0 3px 14px rgba(0,0,0,.05)}
+.q-label{font-size:15px;font-weight:700;margin-bottom:16px;display:block;line-height:1.5}
+.required{color:#ff4d4f}
+
+/* 网格选项（行业、月薪等） */
+.opts-grid{display:flex;flex-wrap:wrap;gap:10px}
+.chip{padding:10px 18px;border-radius:30px;background:#f0f2f5;color:#555;font-size:14px;cursor:pointer;border:2px solid transparent;transition:.2s;user-select:none}
+.chip.sel{background:rgba(102,126,234,.1);color:var(--primary);border-color:var(--primary);font-weight:600}
+
+/* 列表选项（规模等） */
+.opts-col{display:flex;flex-direction:column;gap:10px}
+.opt-row{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:#f8f9fc;border-radius:12px;border:2px solid transparent;cursor:pointer;transition:.2s;user-select:none}
+.opt-row.sel{background:rgba(102,126,234,.07);border-color:var(--primary)}
+.opt-row-left{display:flex;align-items:flex-start;gap:12px;flex:1}
+.opt-emoji{font-size:26px;line-height:1.2;flex-shrink:0}
+.opt-name{font-size:15px;font-weight:600;color:var(--dark);display:block}
+.opt-sub{font-size:12px;color:var(--sub);margin-top:3px;display:block}
+.check-circle{width:22px;height:22px;border-radius:50%;border:2px solid #ddd;flex-shrink:0;transition:.2s;background:#fff}
+.opt-row.sel .check-circle{background:var(--primary);border-color:var(--primary);position:relative}
+.opt-row.sel .check-circle::after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:12px;font-weight:700}
+
+/* 多选复选框 */
+.check-box{width:22px;height:22px;border-radius:6px;border:2px solid #ddd;flex-shrink:0;transition:.2s;background:#fff;display:flex;align-items:center;justify-content:center}
+.opt-row.multi-sel .check-box{background:var(--primary);border-color:var(--primary);color:#fff;font-size:12px;font-weight:700}
+
+/* 滑块 */
+.slider-wrap{padding:0 4px}
+.slider-labels{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--sub)}
+.slider-cur{color:var(--primary);font-weight:700;font-size:14px}
+input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;background:#e0e0e0;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--primary);box-shadow:0 2px 6px rgba(102,126,234,.4);cursor:pointer}
+
+/* 底部导航 */
+.nav-btns{position:fixed;bottom:0;left:0;right:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:rgba(245,247,250,.96);backdrop-filter:blur(12px);display:flex;gap:12px;box-shadow:0 -4px 20px rgba(0,0,0,.08);z-index:200}
+.btn-back{flex:1;background:#fff;color:var(--primary);border:2px solid var(--primary);border-radius:50px;height:52px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+.btn-back:active{opacity:.7}
+.btn-next{flex:2;background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;border:none;border-radius:50px;height:52px;font-size:16px;font-weight:700;cursor:pointer;transition:.2s;box-shadow:0 6px 20px rgba(102,126,234,.35)}
+.btn-next:active{opacity:.8;transform:translateY(1px)}
+.btn-next.disabled{opacity:.45;cursor:not-allowed}
+.btn-submit{flex:1;background:linear-gradient(135deg,#f7971e,#ffd200);color:var(--dark);border:none;border-radius:50px;height:52px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(247,151,30,.35);transition:.2s}
+.btn-submit.disabled{opacity:.45;cursor:not-allowed}
+
+/* 隐私提示 */
+.privacy{display:flex;gap:10px;align-items:flex-start;background:#fffde7;border-radius:12px;padding:16px;margin-top:12px;font-size:13px;color:#b87a00;line-height:1.6}
+</style>
+</head>
+<body>
+
+<!-- 进度条 -->
+<div class="progress-wrap">
+  <div class="progress-top">
+    <span class="progress-step" id="stepLabel">第1步 / 共5步</span>
+    <span class="progress-title" id="stepName">基本情况</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:20%"></div></div>
+</div>
+
+<!-- ===== STEP 0: 基本信息 ===== -->
+<div class="step active" id="step0">
+  <div class="step-header">
+    <div class="step-tag">第1步 · 共5步</div>
+    <div class="step-title">您的企业基本情况</div>
+    <div class="step-sub">帮助我们选择适合行业的评估模型</div>
+  </div>
+
+  <div class="q-block">
+    <span class="q-label">所在行业 <span class="required">*</span></span>
+    <div class="opts-grid" id="industry-opts">
+      <div class="chip" data-key="industry" data-val="finance">金融/保险</div>
+      <div class="chip" data-key="industry" data-val="retail">零售/电商</div>
+      <div class="chip" data-key="industry" data-val="healthcare">医疗/健康</div>
+      <div class="chip" data-key="industry" data-val="education">教育/培训</div>
+      <div class="chip" data-key="industry" data-val="manufacturing">制造/工业</div>
+      <div class="chip" data-key="industry" data-val="service">专业服务</div>
+      <div class="chip" data-key="industry" data-val="realestate">房产/中介</div>
+      <div class="chip" data-key="industry" data-val="it">IT/科技</div>
+      <div class="chip" data-key="industry" data-val="other">其他行业</div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <span class="q-label">员工规模 <span class="required">*</span></span>
+    <div class="opts-col">
+      <div class="opt-row" data-key="companySize" data-val="small">
+        <span class="opt-name">50人以下（小微企业）</span>
+        <div class="check-circle"></div>
+      </div>
+      <div class="opt-row" data-key="companySize" data-val="medium">
+        <span class="opt-name">50 - 200人（中小企业）</span>
+        <div class="check-circle"></div>
+      </div>
+      <div class="opt-row" data-key="companySize" data-val="large">
+        <span class="opt-name">200 - 1000人（中型企业）</span>
+        <div class="check-circle"></div>
+      </div>
+      <div class="opt-row" data-key="companySize" data-val="enterprise">
+        <span class="opt-name">1000人以上（大型企业）</span>
+        <div class="check-circle"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STEP 1: 人力现状 ===== -->
+<div class="step" id="step1">
+  <div class="step-header">
+    <div class="step-tag">第2步 · 共5步</div>
+    <div class="step-title">人力成本现状</div>
+    <div class="step-sub">用于计算AI可节约的实际人力投入</div>
+  </div>
+
+  <div class="q-block">
+    <span class="q-label">计划引入AI的部门员工人数 <span class="required">*</span></span>
+    <div class="opts-col">
+      <div class="opt-row" data-key="targetDeptSize" data-val="3"><span class="opt-name">1 - 5人</span><div class="check-circle"></div></div>
+      <div class="opt-row" data-key="targetDeptSize" data-val="10"><span class="opt-name">6 - 15人</span><div class="check-circle"></div></div>
+      <div class="opt-row" data-key="targetDeptSize" data-val="30"><span class="opt-name">16 - 50人</span><div class="check-circle"></div></div>
+      <div class="opt-row" data-key="targetDeptSize" data-val="75"><span class="opt-name">51 - 100人</span><div class="check-circle"></div></div>
+      <div class="opt-row" data-key="targetDeptSize" data-val="150"><span class="opt-name">100人以上</span><div class="check-circle"></div></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <span class="q-label">该部门员工平均月薪（元）<span class="required">*</span></span>
+    <div class="opts-grid">
+      <div class="chip" data-key="avgSalary" data-val="3000">3000以下</div>
+      <div class="chip" data-key="avgSalary" data-val="4500">3000-6000</div>
+      <div class="chip" data-key="avgSalary" data-val="8000">6000-10000</div>
+      <div class="chip" data-key="avgSalary" data-val="15000">10000-20000</div>
+      <div class="chip" data-key="avgSalary" data-val="25000">20000以上</div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <span class="q-label">员工每人每天花在重复性工作上的时间 <span class="required">*</span></span>
+    <div class="slider-wrap">
+      <input type="range" min="1" max="7" step="0.5" value="3" id="sliderHours" oninput="onSlider('dailyRepeatHours',this.value,'sliderHoursVal')">
+      <div class="slider-labels">
+        <span>1小时</span>
+        <span class="slider-cur">当前：<span id="sliderHoursVal">3</span>小时</span>
+        <span>7小时</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STEP 2: 业务痛点 ===== -->
+<div class="step" id="step2">
+  <div class="step-header">
+    <div class="step-tag">第3步 · 共5步</div>
+    <div class="step-title">主要业务痛点</div>
+    <div class="step-sub">可多选，选得越准确，报告越精准</div>
+  </div>
+
+  <div class="q-block">
+    <span class="q-label">最希望AI帮您解决哪些场景？（可多选）<span class="required">*</span></span>
+    <div class="opts-col" id="pain-opts">
+      <div class="opt-row" data-pain="customer_service">
+        <div class="opt-row-left"><span class="opt-emoji">💬</span><div><span class="opt-name">客服/咨询接待</span><span class="opt-sub">大量重复性问答，响应速度慢</span></div></div>
+        <div class="check-box"></div>
+      </div>
+      <div class="opt-row" data-pain="sales_follow">
+        <div class="opt-row-left"><span class="opt-emoji">📞</span><div><span class="opt-name">销售线索跟进</span><span class="opt-sub">线索太多跟不过来，易流失</span></div></div>
+        <div class="check-box"></div>
+      </div>
+      <div class="opt-row" data-pain="data_report">
+        <div class="opt-row-left"><span class="opt-emoji">📊</span><div><span class="opt-name">数据整理与报表</span><span class="opt-sub">耗费大量人工统计、汇总</span></div></div>
+        <div class="check-box"></div>
+      </div>
+      <div class="opt-row" data-pain="hr_onboard">
+        <div class="opt-row-left"><span class="opt-emoji">👥</span><div><span class="opt-name">HR与员工服务</span><span class="opt-sub">入职、培训、FAQ答疑效率低</span></div></div>
+        <div class="check-box"></div>
+      </div>
+      <div class="opt-row" data-pain="it_support">
+        <div class="opt-row-left"><span class="opt-emoji">🛠️</span><div><span class="opt-name">IT/内部支持</span><span class="opt-sub">内部工单和技术问题处理耗时</span></div></div>
+        <div class="check-box"></div>
+      </div>
+      <div class="opt-row" data-pain="doc_process">
+        <div class="opt-row-left"><span class="opt-emoji">📄</span><div><span class="opt-name">文档/合同处理</span><span class="opt-sub">大量文件需要审阅、填写、归档</span></div></div>
+        <div class="check-box"></div>
+      </div>
+      <div class="opt-row" data-pain="marketing">
+        <div class="opt-row-left"><span class="opt-emoji">📣</span><div><span class="opt-name">营销内容生产</span><span class="opt-sub">内容需求量大，人工创作成本高</span></div></div>
+        <div class="check-box"></div>
+      </div>
+      <div class="opt-row" data-pain="scheduling">
+        <div class="opt-row-left"><span class="opt-emoji">📅</span><div><span class="opt-name">排班/调度协调</span><span class="opt-sub">多人多班次，协调成本高</span></div></div>
+        <div class="check-box"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STEP 3: 服务数据 ===== -->
+<div class="step" id="step3">
+  <div class="step-header">
+    <div class="step-tag">第4步 · 共5步</div>
+    <div class="step-title">服务与客户数据</div>
+    <div class="step-sub">用于计算服务能力提升幅度</div>
+  </div>
+
+  <div class="q-block">
+    <span class="q-label">日均客户咨询/接触量 <span class="required">*</span></span>
+    <div class="opts-col">
+      <div class="opt-row" data-key="customerVolume" data-val="30"><span class="opt-name">50以下</span><div class="check-circle"></div></div>
+      <div class="opt-row" data-key="customerVolume" data-val="100"><span class="opt-name">50 - 200</span><div class="check-circle"></div></div>
+      <div class="opt-row" data-key="customerVolume" data-val="350"><span class="opt-name">200 - 500</span><div class="check-circle"></div></div>
+      <div class="opt-row" data-key="customerVolume" data-val="1000"><span class="opt-name">500 - 2000</span><div class="check-circle"></div></div>
+      <div class="opt-row" data-key="customerVolume" data-val="3000"><span class="opt-name">2000以上</span><div class="check-circle"></div></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <span class="q-label">当前平均响应客户时间 <span class="required">*</span></span>
+    <div class="opts-grid">
+      <div class="chip" data-key="currentResponseTime" data-val="0.08">5分钟内</div>
+      <div class="chip" data-key="currentResponseTime" data-val="0.5">30分钟</div>
+      <div class="chip" data-key="currentResponseTime" data-val="1.5">1-2小时</div>
+      <div class="chip" data-key="currentResponseTime" data-val="4">半天</div>
+      <div class="chip" data-key="currentResponseTime" data-val="24">1天以上</div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <span class="q-label">因响应不及时每月预估流失商机比例 <span class="required">*</span></span>
+    <div class="opts-grid">
+      <div class="chip" data-key="missedLeadsRate" data-val="3">5%以下</div>
+      <div class="chip" data-key="missedLeadsRate" data-val="8">5-10%</div>
+      <div class="chip" data-key="missedLeadsRate" data-val="15">10-20%</div>
+      <div class="chip" data-key="missedLeadsRate" data-val="25">20-30%</div>
+      <div class="chip" data-key="missedLeadsRate" data-val="35">30%以上</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STEP 4: 营收数据 ===== -->
+<div class="step" id="step4">
+  <div class="step-header">
+    <div class="step-tag">第5步 · 共5步</div>
+    <div class="step-title">最后一步：营收规模</div>
+    <div class="step-sub">用于计算营收增长潜力，数据仅用于本次计算</div>
+  </div>
+
+  <div class="q-block">
+    <span class="q-label">贵司月均营收规模 <span class="required">*</span></span>
+    <div class="opts-col">
+      <div class="opt-row" data-key="monthlyRevenue" data-val="30"><span class="opt-name">50万以下</span><div class="check-circle"></div></div>
+      <div class="opt-row" data-key="monthlyRevenue" data-val="100"><span class="opt-name">50 - 200万</span><div class="check-circle"></div></div>
+      <div class="opt-row" data-key="monthlyRevenue" data-val="350"><span class="opt-name">200 - 500万</span><div class="check-circle"></div></div>
+      <div class="opt-row" data-key="monthlyRevenue" data-val="1000"><span class="opt-name">500万 - 2000万</span><div class="check-circle"></div></div>
+      <div class="opt-row" data-key="monthlyRevenue" data-val="3000"><span class="opt-name">2000万以上</span><div class="check-circle"></div></div>
+    </div>
+  </div>
+
+  <div class="privacy">
+    <span>🔒</span>
+    <span>以上数据仅用于计算您的专属ROI报告，不会上传或存储到任何服务器</span>
+  </div>
+</div>
+
+<!-- 底部导航 -->
+<div class="nav-btns" id="navBtns">
+  <button class="btn-back" id="btnBack" onclick="prevStep()" style="display:none">← 上一步</button>
+  <button class="btn-next disabled" id="btnNext" onclick="nextStep()">下一步 →</button>
+</div>
+
+<script src="js/roi-calculator.js"></script>
+<script>
+let currentStep = 0;
+const totalSteps = 5;
+
+const stepNames = ['基本情况','人力现状','业务痛点','服务数据','营收规模'];
+const stepPercents = [20,40,60,80,100];
+
+const answers = {
+  industry: '', companySize: '',
+  targetDeptSize: 0, avgSalary: 0,
+  dailyRepeatHours: 3,
+  painPoints: [],
+  customerVolume: 0, currentResponseTime: 0, missedLeadsRate: 0,
+  monthlyRevenue: 0
+};
+
+// 单选点击
+document.querySelectorAll('.chip[data-key], .opt-row[data-key]').forEach(el => {
+  el.addEventListener('click', function() {
+    const key = this.dataset.key;
+    const val = isNaN(this.dataset.val) ? this.dataset.val : parseFloat(this.dataset.val);
+    answers[key] = val;
+    // 高亮
+    document.querySelectorAll(`[data-key="${key}"]`).forEach(e => e.classList.remove('sel'));
+    this.classList.add('sel');
+    checkCanNext();
+  });
+});
+
+// 多选痛点
+document.querySelectorAll('[data-pain]').forEach(el => {
+  el.addEventListener('click', function() {
+    const val = this.dataset.pain;
+    const idx = answers.painPoints.indexOf(val);
+    if (idx > -1) {
+      answers.painPoints.splice(idx, 1);
+      this.classList.remove('multi-sel');
+      this.querySelector('.check-box').textContent = '';
+    } else {
+      answers.painPoints.push(val);
+      this.classList.add('multi-sel');
+      this.querySelector('.check-box').textContent = '✓';
+    }
+    checkCanNext();
+  });
+});
+
+// 滑块
+function onSlider(key, val, labelId) {
+  answers[key] = parseFloat(val);
+  document.getElementById(labelId).textContent = val;
+}
+
+function checkCanNext() {
+  let ok = false;
+  switch(currentStep) {
+    case 0: ok = !!answers.industry && !!answers.companySize; break;
+    case 1: ok = !!answers.targetDeptSize && !!answers.avgSalary; break;
+    case 2: ok = answers.painPoints.length > 0; break;
+    case 3: ok = !!answers.customerVolume && !!answers.currentResponseTime && !!answers.missedLeadsRate; break;
+    case 4: ok = !!answers.monthlyRevenue; break;
+  }
+  const btn = document.getElementById('btnNext');
+  btn.classList.toggle('disabled', !ok);
+  return ok;
+}
+
+function nextStep() {
+  if (!checkCanNext()) { alert('请完成本页所有必填项'); return; }
+  if (currentStep === totalSteps - 1) { submitSurvey(); return; }
+  currentStep++;
+  updateView();
+}
+
+function prevStep() {
+  if (currentStep > 0) { currentStep--; updateView(); }
+}
+
+function updateView() {
+  document.querySelectorAll('.step').forEach((s,i) => s.classList.toggle('active', i === currentStep));
+  document.getElementById('progressFill').style.width = stepPercents[currentStep] + '%';
+  document.getElementById('stepLabel').textContent = `第${currentStep+1}步 / 共${totalSteps}步`;
+  document.getElementById('stepName').textContent = stepNames[currentStep];
+  document.getElementById('btnBack').style.display = currentStep > 0 ? 'block' : 'none';
+
+  const btnNext = document.getElementById('btnNext');
+  if (currentStep === totalSteps - 1) {
+    btnNext.textContent = '生成我的ROI报告 🎯';
+    btnNext.className = 'btn-submit' + (checkCanNext() ? '' : ' disabled');
+    btnNext.id = 'btnNext';
+  } else {
+    btnNext.textContent = '下一步 →';
+    btnNext.className = 'btn-next' + (checkCanNext() ? '' : ' disabled');
+  }
+  checkCanNext();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function submitSurvey() {
+  if (!checkCanNext()) { alert('请完成本页所有必填项'); return; }
+  // 确保滑块值存入
+  answers.dailyRepeatHours = parseFloat(document.getElementById('sliderHours').value);
+  try {
+    const result = calculateROI(answers);
+    sessionStorage.setItem('roiResult', JSON.stringify(result));
+    sessionStorage.setItem('surveyAnswers', JSON.stringify(answers));
+    window.location.href = 'result.html';
+  } catch(e) {
+    alert('计算出错，请重试\n' + e.message);
+    console.error(e);
+  }
+}
+</script>
+</body>
+</html>
